@@ -1,0 +1,9 @@
+# 실제 설정 파일(비밀번호·비밀키 포함)은 절대 커밋하지 않습니다.
+www/app/config.php
+
+# OS / 에디터
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.swp

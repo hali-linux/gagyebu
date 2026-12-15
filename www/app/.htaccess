@@ -1,0 +1,9 @@
+# app 폴더(설정 파일, 프로그램 코드)는 웹에서 직접 열 수 없도록 막습니다.
+# (호스팅에서 .htaccess 를 지원하지 않아도 각 파일이 스스로 실행을 거부하므로 안전합니다)
+<IfModule mod_authz_core.c>
+    Require all denied
+</IfModule>
+<IfModule !mod_authz_core.c>
+    Order deny,allow
+    Deny from all
+</IfModule>

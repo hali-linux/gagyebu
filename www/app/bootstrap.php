@@ -25,7 +25,25 @@ require APP_ROOT . '/view.php';
 $GLOBALS['__APP_CONFIG'] = [];
 $__configFile = APP_ROOT . '/config.php';
 if (is_file($__configFile)) {
-    $GLOBALS['__APP_CONFIG'] = require $__configFile;
+    // 메모장 등으로 저장할 때 파일 앞에 붙는 BOM(UTF-8 서명)이나 앞뒤 공백이
+    // 화면으로 출력되면 로그인 쿠키를 보낼 수 없게 되므로 출력은 버립니다.
+    ob_start();
+    try {
+        $__config = require $__configFile;
+    } catch (Throwable $e) {
+        ob_end_clean();
+        // 오류 메시지에는 비밀번호 일부가 들어갈 수 있어 화면에는 줄 번호만 보여 줍니다.
+        $__line = $e instanceof ParseError ? (int) $e->getLine() : 0;
+        error_log('[gagyebu] config.php ' . get_class($e) . ' (line ' . $__line . ')');
+        render_error_page(500, '설정 파일 오류', 'app/config.php 를 읽지 못했습니다. '
+            . ($__line > 0 ? $__line . '번째 줄 근처에 따옴표(\')나 쉼표(,)가 빠지지 않았는지 확인해 주세요.' : '파일 내용을 확인해 주세요.'));
+    }
+    ob_end_clean();
+    if (!is_array($__config)) {
+        render_error_page(500, '설정 파일 오류', 'app/config.php 의 내용이 올바르지 않습니다. config.sample.php 를 다시 복사해서 만들어 주세요.');
+    }
+    $GLOBALS['__APP_CONFIG'] = $__config;
+    unset($__config);
 } elseif (!defined('APP_INSTALLING')) {
     header('Location: install.php', true, 302);
     exit;

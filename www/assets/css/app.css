@@ -40,6 +40,16 @@
   --chart-ref: #56625D;
   --hover-band: rgba(30, 107, 88, 0.07);
 
+  /* 소비 캘린더: 일요일·토요일 글자색, 하루 지출 4단계 농도(한 가지 색의 옅고 짙음) */
+  /* 가장 짙은 칸에서도 글자 대비 4.5:1 이상이 되도록 고른 값 */
+  --cal-sun: #A83220;
+  --cal-sat: #1F57A6;
+  --cal-l1: rgba(30, 107, 88, 0.05);
+  --cal-l2: rgba(30, 107, 88, 0.10);
+  --cal-l3: rgba(30, 107, 88, 0.16);
+  --cal-l4: rgba(30, 107, 88, 0.23);
+  --vt-active: #FFFFFF;
+
   --radius: 20px;
   --radius-sm: 14px;
   --shadow: 0 1px 2px rgba(27, 38, 34, 0.04), 0 8px 24px rgba(27, 38, 34, 0.05);
@@ -87,6 +97,14 @@
     --chart-ref: #A6B1AC;
     --hover-band: rgba(63, 174, 140, 0.10);
 
+    --cal-sun: #F7968A;
+    --cal-sat: #93B8F4;
+    --cal-l1: rgba(63, 174, 140, 0.08);
+    --cal-l2: rgba(63, 174, 140, 0.14);
+    --cal-l3: rgba(63, 174, 140, 0.21);
+    --cal-l4: rgba(63, 174, 140, 0.28);
+    --vt-active: #33403A;
+
     --shadow: 0 1px 2px rgba(0, 0, 0, 0.35), 0 8px 24px rgba(0, 0, 0, 0.22);
     --shadow-lg: 0 16px 48px rgba(0, 0, 0, 0.5);
     --select-arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23A6B1AC' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
@@ -117,6 +135,7 @@ h1, h2, h3 { letter-spacing: -0.025em; }
 :focus-visible { outline: 3px solid var(--focus-ring); outline-offset: 2px; }
 ::selection { background: var(--primary-soft); }
 
+[hidden] { display: none !important; }
 .ic { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; flex: none; vertical-align: middle; }
 .ic-sm { width: 18px; height: 18px; }
 .ic-xs { width: 15px; height: 15px; }
@@ -569,6 +588,81 @@ legend.label { padding: 0; margin-bottom: 8px; }
 .day-head > span { font-size: 13.5px; font-weight: 700; color: var(--ink-2); font-variant-numeric: tabular-nums; }
 .today-badge { display: inline-block; margin-left: 4px; padding: 1px 8px; border-radius: 999px; background: var(--primary-soft); color: var(--primary-soft-ink); font-size: 11px; font-weight: 750; vertical-align: 1px; }
 
+/* ---------- 보기 전환 (목록 / 달력) ---------- */
+.view-toggle { display: inline-flex; flex: none; gap: 2px; padding: 3px; border-radius: 12px; background: var(--surface-3); }
+.vt-item { display: inline-grid; place-items: center; width: 40px; height: 32px; border-radius: 9px; color: var(--ink-3); text-decoration: none; transition: background 0.15s, color 0.15s; }
+.vt-item .ic { width: 19px; height: 19px; }
+.vt-item:hover { color: var(--ink); }
+.vt-item.is-active { background: var(--vt-active); color: var(--primary); box-shadow: 0 1px 2px rgba(27, 38, 34, 0.08), 0 2px 8px rgba(27, 38, 34, 0.06); }
+.vt-item:focus-visible { outline: 3px solid var(--focus-ring); outline-offset: 1px; }
+
+/* ---------- 소비 캘린더 ---------- */
+.cal-layout { display: grid; gap: 18px; }
+.cal-card { margin: 0; padding: 14px 2px 12px; }
+.cal-head, .cal-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); }
+.cal-head { padding: 0 0 9px; margin-bottom: 6px; border-bottom: 1px solid var(--line); }
+.cal-wd { text-align: center; font-size: 12.5px; font-weight: 700; color: var(--ink-3); }
+.cal-grid { gap: 4px 2px; }
+.cal-blank { min-height: 74px; }
+.cal-day {
+  display: flex; flex-direction: column; align-items: center;
+  min-width: 0; min-height: 74px; padding: 5px 0 6px; border-radius: 12px;
+  color: var(--ink); text-decoration: none; font-variant-numeric: tabular-nums;
+  -webkit-tap-highlight-color: transparent; transition: background 0.15s, box-shadow 0.15s;
+}
+.cal-day:hover { background: var(--hover-band); }
+.cal-day:focus-visible { outline: 3px solid var(--focus-ring); outline-offset: 1px; }
+.cal-num {
+  display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%;
+  font-size: 15px; font-weight: 550; color: var(--ink-2);
+}
+.cal-day.has-spend .cal-num { font-weight: 800; color: var(--ink); }
+.cal-day.is-future .cal-num { opacity: 0.5; }
+.cal-day.is-sun .cal-num, .cal-wd.is-sun { color: var(--cal-sun); }
+.cal-day.is-sat .cal-num, .cal-wd.is-sat { color: var(--cal-sat); }
+.cal-day.is-today .cal-num { background: var(--primary); color: var(--primary-ink); opacity: 1; }
+.cal-cnt { margin-top: 3px; font-size: 11px; font-weight: 600; line-height: 1.25; color: var(--ink-2); }
+.cal-amt { max-width: 100%; font-size: clamp(9px, 2.95vw, 11.5px); font-weight: 750; line-height: 1.25; letter-spacing: -0.03em; color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: clip; }
+.cal-day.lv1 { background: var(--cal-l1); }
+.cal-day.lv2 { background: var(--cal-l2); }
+.cal-day.lv3 { background: var(--cal-l3); }
+.cal-day.lv4 { background: var(--cal-l4); }
+.cal-day.is-selected { position: relative; z-index: 1; box-shadow: 0 0 0 2px var(--primary); }
+.cal-foot {
+  display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 6px 12px;
+  margin-top: 10px; padding: 10px 10px 0; border-top: 1px solid var(--line);
+  font-size: 12px; color: var(--ink-3); font-variant-numeric: tabular-nums;
+}
+.cal-foot strong { color: var(--ink-2); font-weight: 750; }
+.cal-legend { display: inline-flex; align-items: center; gap: 4px; }
+.cal-legend i { width: 14px; height: 14px; border-radius: 4px; box-shadow: inset 0 0 0 1px var(--line); }
+.cal-legend .lv1 { background: var(--cal-l1); }
+.cal-legend .lv2 { background: var(--cal-l2); }
+.cal-legend .lv3 { background: var(--cal-l3); }
+.cal-legend .lv4 { background: var(--cal-l4); }
+.cal-panel { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+.cal-panel > .day-group { scroll-margin-top: 76px; scroll-margin-bottom: calc(var(--tabbar-h) + 28px); }
+.cal-add-row { display: flex; justify-content: flex-end; margin-top: 8px; }
+.cal-empty-card { margin: 0; padding: 22px 16px; text-align: center; }
+.cal-empty-card p { margin: 0 0 14px; color: var(--ink-3); font-size: 14px; }
+.cal-hint { display: flex; align-items: center; justify-content: center; gap: 8px; margin: 0; padding: 18px 16px; color: var(--ink-3); font-size: 14px; text-align: center; }
+@media (min-width: 760px) {
+  .cal-card { padding: 18px 14px 14px; }
+  .cal-blank, .cal-day { min-height: 88px; }
+  .cal-day { padding-top: 8px; }
+  .cal-num { width: 30px; height: 30px; }
+  .cal-cnt { font-size: 12px; }
+  .cal-amt { font-size: 13px; }
+}
+@media (min-width: 1100px) {
+  .cal-layout { grid-template-columns: minmax(0, 1.45fr) minmax(320px, 1fr); align-items: start; }
+  .cal-panel { position: sticky; top: 24px; }
+}
+@media (forced-colors: active) {
+  .cal-day.is-selected { outline: 2px solid Highlight; }
+  .cal-day.is-today .cal-num { border: 2px solid CanvasText; }
+}
+
 /* ---------- 빈 화면 ---------- */
 .empty { padding: 30px 12px; text-align: center; }
 .empty-ic { display: inline-grid; place-items: center; width: 66px; height: 66px; margin-bottom: 14px; border-radius: 22px; background: var(--primary-soft); color: var(--primary); }
@@ -815,7 +909,7 @@ legend.label { padding: 0; margin-bottom: 8px; }
 }
 
 @media print {
-  .tabbar, .sidebar, .topbar, .form-actions, .filters { display: none !important; }
+  .tabbar, .sidebar, .topbar, .form-actions, .filters, .view-toggle, .cal-add-row { display: none !important; }
   .content { padding: 0; }
   .card { box-shadow: none; }
 }

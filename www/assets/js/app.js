@@ -402,6 +402,66 @@
     }
   });
 
+  /* ---------------- 소비 캘린더: 날짜를 누르면 그날 지출 보기 ---------------- */
+  (function () {
+    var cal = $('[data-cal]');
+    var panel = $('[data-cal-panel]');
+    if (!cal || !panel) return;
+    var reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    function select(link, scroll) {
+      var day = link.getAttribute('data-day');
+      $$('.cal-day.is-selected', cal).forEach(function (el) {
+        el.classList.remove('is-selected');
+        el.removeAttribute('aria-current');
+      });
+      link.classList.add('is-selected');
+      link.setAttribute('aria-current', 'true');
+
+      var shown = null;
+      $$('[data-cal-day]', panel).forEach(function (sec) {
+        var on = sec.getAttribute('data-cal-day') === day;
+        sec.hidden = !on;
+        if (on) shown = sec;
+      });
+      var empty = $('[data-cal-empty]', panel);
+      if (empty) {
+        empty.hidden = !!shown;
+        if (!shown) {
+          $('[data-cal-empty-label]', empty).textContent = link.getAttribute('data-label');
+          var add = $('[data-cal-add]', empty);
+          if (add) add.setAttribute('href', 'expense.php?date=' + link.getAttribute('data-date'));
+          shown = empty;
+        }
+      }
+      var hint = $('[data-cal-hint]', panel);
+      if (hint) hint.hidden = true;
+      if (window.history && history.replaceState) history.replaceState(null, '', link.getAttribute('href'));
+
+      // 휴대폰에서 아래 목록이 화면 밖이면 보이도록 살짝 내려 줍니다
+      if (scroll && shown && shown.getBoundingClientRect().top > window.innerHeight - 140) {
+        shown.scrollIntoView({ block: 'nearest', behavior: reduceMotion ? 'auto' : 'smooth' });
+      }
+    }
+
+    cal.addEventListener('click', function (e) {
+      var link = e.target.closest('.cal-day');
+      if (!link || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button) return;
+      e.preventDefault();
+      select(link, true);
+    });
+
+    // 저장하고 돌아왔을 때(#e123): 그 지출이 있는 날을 선택하고 그 줄을 보여 줍니다
+    var m = /^#e(\d+)$/.exec(location.hash);
+    var row = m ? document.getElementById('e' + m[1]) : null;
+    var sec = row ? row.closest('[data-cal-day]') : null;
+    if (sec) {
+      var link = $('.cal-day[data-day="' + sec.getAttribute('data-cal-day') + '"]', cal);
+      if (link) select(link, false);
+      row.scrollIntoView({ block: 'center' });
+    }
+  })();
+
   // 성공 알림은 잠시 뒤 자동으로 닫기
   setTimeout(function () {
     $$('.flash-success, .flash-info').forEach(function (el) {

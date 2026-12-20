@@ -15,4 +15,4 @@ $cleaned = delete_expense($expense);
 flash($cleaned ? 'success' : 'warning', $cleaned
     ? '삭제했어요.'
     : '기록은 삭제했지만 구글 드라이브의 영수증 파일은 정리하지 못했어요. 드라이브에서 직접 지워 주세요.');
-redirect('expenses.php?m=' . substr($expense['spent_on'], 0, 7));
+redirect('expenses.php?m=' . substr($expense['spent_on'], 0, 7) . '&day=' . (int) substr($expense['spent_on'], 8, 2));

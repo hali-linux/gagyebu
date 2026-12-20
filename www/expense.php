@@ -100,7 +100,7 @@ if (is_post()) {
             if (!$expense && !empty($_POST['save_and_new'])) {
                 redirect('expense.php?date=' . rawurlencode($form['spent_on']));
             }
-            redirect('expenses.php?m=' . substr($form['spent_on'], 0, 7) . '#e' . $savedId);
+            redirect('expenses.php?m=' . substr($form['spent_on'], 0, 7) . '&day=' . (int) substr($form['spent_on'], 8, 2) . '#e' . $savedId);
         } catch (DriveException $e) {
             error_log('[gagyebu] receipt upload failed: ' . $e->getMessage());
             $errors['receipt'] = $e->getMessage();

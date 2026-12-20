@@ -381,6 +381,89 @@ function expense_row(array $e, bool $showDate = false): string
         . '</span></a>';
 }
 
+/** 달력 칸 금액: 좁은 칸에 들어가도록 100만 원 이상은 "125만"처럼 줄입니다. */
+function cal_amount(int $n): string
+{
+    return $n >= 1000000 ? won_compact($n) : number_format($n);
+}
+
+/**
+ * 소비 캘린더 (일요일 시작)
+ *
+ * @param array $byDay   [일 => ['count' => 건수, 'sum' => 합계]]
+ * @param int   $selected 선택된 날 (0 = 없음)
+ * @param array $params  날짜 링크에 유지할 쿼리 (m, 필터)
+ */
+function spend_calendar(string $ym, array $byDay, int $selected, array $params): string
+{
+    $days = days_in_month($ym);
+    $first = (int) date('w', strtotime($ym . '-01'));
+    $today = date('Y-m-d');
+    $max = 0;
+    foreach ($byDay as $v) {
+        $max = max($max, (int) $v['sum']);
+    }
+
+    $out = '<div class="cal" data-cal><div class="cal-head" aria-hidden="true">';
+    foreach (['일', '월', '화', '수', '목', '금', '토'] as $i => $w) {
+        $out .= '<span class="cal-wd' . ($i === 0 ? ' is-sun' : ($i === 6 ? ' is-sat' : '')) . '">' . $w . '</span>';
+    }
+    $out .= '</div><div class="cal-grid">' . str_repeat('<span class="cal-blank" aria-hidden="true"></span>', $first);
+
+    for ($d = 1; $d <= $days; $d++) {
+        $date = sprintf('%s-%02d', $ym, $d);
+        $w = ($first + $d - 1) % 7;
+        $info = $byDay[$d] ?? null;
+        $label = date_label($date);
+        $cls = 'cal-day' . ($w === 0 ? ' is-sun' : ($w === 6 ? ' is-sat' : ''));
+        if ($date === $today) {
+            $cls .= ' is-today';
+        } elseif ($date > $today) {
+            $cls .= ' is-future';
+        }
+        if ($d === $selected) {
+            $cls .= ' is-selected';
+        }
+        $aria = $label . ($date === $today ? ' 오늘' : '');
+        $body = '<span class="cal-num">' . $d . '</span>';
+        if ($info) {
+            // 하루 합계를 이 달 최고액 대비 4단계로 옅게 칠합니다 (많이 쓴 날이 한눈에 보이도록)
+            $lv = $max > 0 ? (int) ceil((int) $info['sum'] / $max * 4) : 1;
+            $cls .= ' has-spend lv' . max(1, min(4, $lv));
+            $aria .= ', ' . (int) $info['count'] . '건 ' . won((int) $info['sum']);
+            $body .= '<span class="cal-cnt">' . (int) $info['count'] . '건</span>'
+                . '<span class="cal-amt">' . h(cal_amount((int) $info['sum'])) . '</span>';
+        } else {
+            $aria .= ', 지출 없음';
+        }
+        $href = 'expenses.php?' . http_build_query(array_merge($params, ['view' => 'cal', 'day' => $d]));
+        $out .= '<a class="' . $cls . '" href="' . h($href) . '" data-day="' . $d . '" data-date="' . $date . '"'
+            . ' data-label="' . h($label) . '" aria-label="' . h($aria) . '"' . ($d === $selected ? ' aria-current="true"' : '') . '>'
+            . $body . '</a>';
+    }
+    $cells = $first + $days;
+    $out .= str_repeat('<span class="cal-blank" aria-hidden="true"></span>', (7 - $cells % 7) % 7) . '</div>';
+
+    if ($max > 0) {
+        $out .= '<div class="cal-foot"><span class="cal-legend" aria-hidden="true">적게 <i class="lv1"></i><i class="lv2"></i><i class="lv3"></i><i class="lv4"></i> 많이</span>'
+            . '<span>하루 최대 <strong>' . h(won($max)) . '</strong></span></div>';
+    }
+    return $out . '</div>';
+}
+
+/** 목록/달력 보기 전환 */
+function view_toggle(bool $isCal, string $listHref, string $calHref): string
+{
+    $item = function (bool $on, string $href, string $ic, string $label) {
+        return '<a class="vt-item' . ($on ? ' is-active' : '') . '" href="' . h($href) . '" title="' . h($label) . '" aria-label="' . h($label) . '"'
+            . ($on ? ' aria-current="page"' : '') . '>' . icon($ic) . '</a>';
+    };
+    return '<nav class="view-toggle" aria-label="보기 방식">'
+        . $item(!$isCal, $listHref, 'list', '목록으로 보기')
+        . $item($isCal, $calHref, 'calendar', '달력으로 보기')
+        . '</nav>';
+}
+
 function empty_state(string $title, string $desc, string $actions = '', string $ic = 'receipt'): string
 {
     return '<div class="empty"><div class="empty-ic">' . icon($ic) . '</div><h3>' . h($title) . '</h3><p>' . h($desc) . '</p>'

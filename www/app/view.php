@@ -110,15 +110,12 @@ function icon(string $name, string $class = 'ic'): string
     return '<svg class="' . h($class) . '" viewBox="0 0 24 24" aria-hidden="true" focusable="false">' . ($paths[$name] ?? '') . '</svg>';
 }
 
-/** 앱 로고 */
-function brand_mark(string $class = 'brand-mark'): string
+/** 앱 로고 (hali-budget Gagyebu). 다크 모드에서는 글자색이 밝은 로고로 바뀝니다. */
+function brand_logo(string $class = 'brand-logo'): string
 {
-    return '<svg class="' . h($class) . '" viewBox="0 0 32 32" aria-hidden="true" focusable="false">'
-        . '<rect width="32" height="32" rx="9" class="bm-bg"/>'
-        . '<path class="bm-paper" d="M10 7h12a1 1 0 0 1 1 1v17l-2.2-1.4-2.2 1.4-2.2-1.4-2.2 1.4-2.2-1.4L9 25V8a1 1 0 0 1 1-1z"/>'
-        . '<path class="bm-line" d="M12.5 11.5h7M12.5 15h7M12.5 18.5h3.5"/>'
-        . '<circle class="bm-coin" cx="23" cy="22.5" r="4.6"/>'
-        . '</svg>';
+    $v = '?v=' . APP_VERSION;
+    return '<picture><source srcset="assets/img/logo-dark.svg' . $v . '" media="(prefers-color-scheme: dark)">'
+        . '<img class="' . h($class) . '" src="assets/img/logo.svg' . $v . '" width="646" height="148" alt="hali-budget Gagyebu"></picture>';
 }
 
 /* ---------------------------------------------------------------
@@ -156,14 +153,14 @@ function html_head(string $title): string
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
 <meta name="theme-color" content="#F4F2ED" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#0F1513" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#141318" media="(prefers-color-scheme: dark)">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="' . h(app_name()) . '">
 <meta name="format-detection" content="telephone=no">
 <title>' . h($full) . '</title>
-<link rel="icon" href="assets/img/icon.svg" type="image/svg+xml">
-<link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
+<link rel="icon" href="assets/img/icon.svg?v=' . $v . '" type="image/svg+xml">
+<link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png?v=' . $v . '">
 <link rel="manifest" href="manifest.php">
 <link rel="stylesheet" href="assets/fonts/pretendard/pretendard.css?v=' . $v . '">
 <link rel="stylesheet" href="assets/css/app.css?v=' . $v . '">
@@ -210,7 +207,7 @@ function layout_app(string $title, string $active, string $content, array $user,
     $topLeft = $backHref !== ''
         ? '<a class="icon-btn" href="' . h($backHref) . '" aria-label="뒤로">' . icon('chevron-left') . '</a><h1 class="top-title">' . h($title) . '</h1>'
         : ($active === 'home'
-            ? '<a class="brand brand-top" href="index.php">' . brand_mark() . '<span>' . h(app_name()) . '</span></a>'
+            ? '<a class="brand brand-top" href="index.php">' . brand_logo() . '</a>'
               . '<h1 class="top-title desktop-only">안녕하세요, ' . h($user['display_name']) . '님</h1>'
             : '<h1 class="top-title">' . h($title) . '</h1>');
     $topActions = $opts['actions'] ?? '';
@@ -221,7 +218,7 @@ function layout_app(string $title, string $active, string $content, array $user,
 <a class="skip-link" href="#main">본문 바로가기</a>
 <div class="shell">
   <aside class="sidebar" aria-label="주 메뉴">
-    <a class="brand" href="index.php">' . brand_mark() . '<span>' . h(app_name()) . '</span></a>
+    <a class="brand" href="index.php">' . brand_logo() . '</a>
     <a class="btn btn-primary btn-block side-add" href="expense.php">' . icon('plus') . '<span>지출 기록하기</span></a>
     <nav class="side-nav">' . $side . '</nav>
     <div class="side-user">
@@ -254,7 +251,7 @@ function layout_auth(string $title, string $content): string
     return html_head($title) . '
 <body class="layout-auth">
 <main id="main" class="auth">
-  <div class="auth-brand">' . brand_mark('brand-mark brand-mark-lg') . '<span>' . h(app_name()) . '</span></div>
+  <div class="auth-brand">' . brand_logo('brand-logo brand-logo-lg') . '</div>
   ' . flashes_html() . $content . '
   <p class="auth-foot">' . (is_https() ? icon('lock', 'ic ic-xs') . ' 안전한 연결(HTTPS)' : icon('alert', 'ic ic-xs') . ' 암호화되지 않은 연결입니다. SSL(HTTPS)을 적용해 주세요.') . '</p>
 </main>
@@ -283,7 +280,7 @@ function render_error_page(int $code, string $title, string $message, string $de
     $html = html_head($title) . '
 <body class="layout-auth">
 <main id="main" class="auth">
-  <div class="auth-brand">' . brand_mark('brand-mark brand-mark-lg') . '<span>' . h(app_name()) . '</span></div>
+  <div class="auth-brand">' . brand_logo('brand-logo brand-logo-lg') . '</div>
   ' . $body . '
 </main>
 </body>

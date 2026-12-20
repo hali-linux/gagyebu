@@ -16,11 +16,11 @@ echo json_encode([
     'scope' => './',
     'display' => 'standalone',
     'background_color' => '#F4F2ED',
-    'theme_color' => '#1E6B58',
+    'theme_color' => '#6149A1',
     'icons' => [
-        ['src' => 'assets/img/icon-192.png', 'sizes' => '192x192', 'type' => 'image/png'],
-        ['src' => 'assets/img/icon-512.png', 'sizes' => '512x512', 'type' => 'image/png'],
-        ['src' => 'assets/img/icon-maskable-512.png', 'sizes' => '512x512', 'type' => 'image/png', 'purpose' => 'maskable'],
-        ['src' => 'assets/img/icon.svg', 'sizes' => 'any', 'type' => 'image/svg+xml'],
+        ['src' => 'assets/img/icon-192.png?v=' . APP_VERSION, 'sizes' => '192x192', 'type' => 'image/png'],
+        ['src' => 'assets/img/icon-512.png?v=' . APP_VERSION, 'sizes' => '512x512', 'type' => 'image/png'],
+        ['src' => 'assets/img/icon-maskable-512.png?v=' . APP_VERSION, 'sizes' => '512x512', 'type' => 'image/png', 'purpose' => 'maskable'],
+        ['src' => 'assets/img/icon.svg?v=' . APP_VERSION, 'sizes' => 'any', 'type' => 'image/svg+xml'],
     ],
 ], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_PRETTY_PRINT);

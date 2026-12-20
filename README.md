@@ -1,3 +1,10 @@
+<p>
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="www/assets/img/logo-dark.svg">
+    <img src="www/assets/img/logo.svg" alt="hali-budget Gagyebu" height="64">
+  </picture>
+</p>
+
 # 우리집 가계부
 
 영수증 사진과 함께 **지출만** 기록하는 가족용 가계부 웹앱입니다.

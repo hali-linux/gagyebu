@@ -451,17 +451,19 @@ function spend_calendar(string $ym, array $byDay, int $selected, array $params):
     return $out . '</div>';
 }
 
-/** 목록/달력 보기 전환 */
-function view_toggle(bool $isCal, string $listHref, string $calHref): string
+/**
+ * 보기 전환 버튼 묶음 (목록/달력, 달력/그래프)
+ * @param array $items [[켜짐 여부, 주소, 아이콘, 설명], ...]
+ */
+function view_toggle(array $items, string $aria = '보기 방식'): string
 {
-    $item = function (bool $on, string $href, string $ic, string $label) {
-        return '<a class="vt-item' . ($on ? ' is-active' : '') . '" href="' . h($href) . '" title="' . h($label) . '" aria-label="' . h($label) . '"'
+    $out = '<nav class="view-toggle" aria-label="' . h($aria) . '">';
+    foreach ($items as $it) {
+        [$on, $href, $ic, $label] = $it;
+        $out .= '<a class="vt-item' . ($on ? ' is-active' : '') . '" href="' . h($href) . '" title="' . h($label) . '" aria-label="' . h($label) . '"'
             . ($on ? ' aria-current="page"' : '') . '>' . icon($ic) . '</a>';
-    };
-    return '<nav class="view-toggle" aria-label="보기 방식">'
-        . $item(!$isCal, $listHref, 'list', '목록으로 보기')
-        . $item($isCal, $calHref, 'calendar', '달력으로 보기')
-        . '</nav>';
+    }
+    return $out . '</nav>';
 }
 
 function empty_state(string $title, string $desc, string $actions = '', string $ic = 'receipt'): string

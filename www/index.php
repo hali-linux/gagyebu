@@ -33,7 +33,18 @@ $delta = $total - $prevTotal;
 
 $budget = (int) setting_get('monthly_budget', '0');
 $cats = category_totals($ym);
-$daily = daily_totals($ym);
+$byDay = daily_stats($ym);
+$daily = array_map(function ($v) { return $v['sum']; }, $byDay); // 막대그래프용 [일 => 합계]
+
+// 일별 지출 카드: 소비 캘린더(기본) / 막대그래프. 고른 방식은 기억해 둡니다.
+$dv = query('dv');
+if ($dv === 'cal' || $dv === 'chart') {
+    $_SESSION['home_daily_view'] = $dv;
+} else {
+    $dv = ($_SESSION['home_daily_view'] ?? 'cal') === 'chart' ? 'chart' : 'cal';
+}
+$hasData = $summary['count'] > 0;
+$showChart = $dv === 'chart' && $hasData;
 $recent = expenses_list($ym, [], 6);
 $drive = GoogleDrive::instance();
 
@@ -120,21 +131,20 @@ page_start('홈', 'home');
   </div>
 </div>
 
-<?php if ($summary['count'] === 0): ?>
-  <section class="card">
-    <?= empty_state(
-        $monthNum . '월에는 아직 지출 기록이 없어요',
-        '영수증 사진과 함께 첫 지출을 기록해 보세요.',
-        '<a class="btn btn-primary" href="expense.php' . ($isCurrent ? '' : '?date=' . h($ym) . '-01') . '">' . icon('plus') . '<span>지출 기록하기</span></a>'
-    ) ?>
-  </section>
-<?php else: ?>
-<div class="dash-grid">
-  <section class="card" aria-labelledby="daily-title">
+<?php ob_start(); ?>
+  <section class="card card-cal" id="daily" aria-labelledby="daily-title">
     <div class="card-head">
-      <h2 class="card-title" id="daily-title">일별 지출</h2>
-      <span class="card-meta">막대를 누르면 그날 내역</span>
+      <h2 class="card-title" id="daily-title"><?= $showChart ? '일별 지출' : '소비 캘린더' ?></h2>
+      <?php if ($hasData): ?>
+        <?= view_toggle([
+            [!$showChart, 'index.php?m=' . $ym . '&dv=cal#daily', 'calendar', '달력으로 보기'],
+            [$showChart, 'index.php?m=' . $ym . '&dv=chart#daily', 'chart', '막대그래프로 보기'],
+        ], '일별 지출 보기 방식') ?>
+      <?php endif; ?>
     </div>
+    <?php if (!$showChart): ?>
+    <?= spend_calendar($ym, $byDay, 0, ['m' => $ym]) ?>
+    <?php else: ?>
     <?php
     [$top, $step] = chart_ticks(max($daily ?: [0]));
     ?>
@@ -179,7 +189,22 @@ page_start('홈', 'home');
         </tbody>
       </table>
     </details>
+    <?php endif; ?>
   </section>
+<?php $dailyCard = ob_get_clean(); ?>
+
+<?php if ($summary['count'] === 0): ?>
+  <section class="card">
+    <?= empty_state(
+        $monthNum . '월에는 아직 지출 기록이 없어요',
+        '영수증 사진과 함께 첫 지출을 기록해 보세요.',
+        '<a class="btn btn-primary" href="expense.php' . ($isCurrent ? '' : '?date=' . h($ym) . '-01') . '">' . icon('plus') . '<span>지출 기록하기</span></a>'
+    ) ?>
+  </section>
+  <?= $dailyCard ?>
+<?php else: ?>
+<div class="dash-grid">
+  <?= $dailyCard ?>
 
   <section class="card" aria-labelledby="cat-title">
     <div class="card-head">

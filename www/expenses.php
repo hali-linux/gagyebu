@@ -101,7 +101,7 @@ page_start('지출 내역', 'expenses', [
     <span class="muted"><?= $filtered ? '검색 결과 ' : '' ?><?= number_format(count($rows)) ?>건</span>
     <strong class="list-total">합계 <?= h(won($sum)) ?></strong>
   </div>
-  <?= view_toggle($isCal, $listHref, $calHref) ?>
+  <?= view_toggle([[!$isCal, $listHref, 'list', '목록으로 보기'], [$isCal, $calHref, 'calendar', '달력으로 보기']]) ?>
 </div>
 
 <?php if ($isCal): ?>

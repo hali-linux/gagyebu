@@ -199,14 +199,19 @@ function category_totals(string $ym): array
     return $out;
 }
 
-/** [일(1~31) => 합계] */
-function daily_totals(string $ym): array
+/** 날짜별 건수·합계: [일 => ['count' => 건수, 'sum' => 합계]] (날짜 순) */
+function daily_stats(string $ym): array
 {
     [$start, $end] = month_range($ym);
-    $rows = db_all('SELECT spent_on, SUM(amount) AS total FROM expenses WHERE spent_on >= ? AND spent_on < ? GROUP BY spent_on', [$start, $end]);
+    // MySQL 8 은 GROUP BY 결과를 정렬해 주지 않으므로 ORDER BY 를 꼭 붙입니다.
+    $rows = db_all(
+        'SELECT spent_on, COUNT(*) AS cnt, SUM(amount) AS total FROM expenses
+         WHERE spent_on >= ? AND spent_on < ? GROUP BY spent_on ORDER BY spent_on',
+        [$start, $end]
+    );
     $out = [];
     foreach ($rows as $r) {
-        $out[(int) substr($r['spent_on'], 8, 2)] = (int) $r['total'];
+        $out[(int) substr($r['spent_on'], 8, 2)] = ['count' => (int) $r['cnt'], 'sum' => (int) $r['total']];
     }
     return $out;
 }

@@ -206,6 +206,34 @@ function base_url(string $path = ''): string
     return rtrim((string) config('base_url', ''), '/') . '/' . ltrim($path, '/');
 }
 
+/** 화면 테마 쿠키 이름 (기기마다 따로 저장) */
+const THEME_COOKIE = 'GAGYEBU_THEME';
+
+/** 이 기기에서 고른 화면 테마: 'light' | 'dark' | '' (자동 = 기기 설정을 따름) */
+function ui_theme(): string
+{
+    $t = $_COOKIE[THEME_COOKIE] ?? '';
+    return $t === 'light' || $t === 'dark' ? $t : '';
+}
+
+/** 화면 테마 저장. 자동('')이면 쿠키를 지웁니다. */
+function set_ui_theme(string $theme): void
+{
+    $theme = $theme === 'light' || $theme === 'dark' ? $theme : '';
+    setcookie(THEME_COOKIE, $theme, [
+        'expires' => $theme === '' ? time() - 3600 : time() + 365 * 86400,
+        'path' => cookie_path(),
+        'secure' => is_https(),
+        'httponly' => false, // 설정 화면에서 새로고침 없이 바로 바꾸려고 스크립트도 씁니다 (비밀 값 아님)
+        'samesite' => 'Lax',
+    ]);
+    if ($theme === '') {
+        unset($_COOKIE[THEME_COOKIE]);
+    } else {
+        $_COOKIE[THEME_COOKIE] = $theme;
+    }
+}
+
 /** 쿠키 경로: base_url 의 경로 부분 (하위 폴더 설치 지원) */
 function cookie_path(): string
 {

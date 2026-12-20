@@ -12,7 +12,7 @@ if (PHP_VERSION_ID < 70400) {
 }
 
 define('APP_ROOT', __DIR__);
-define('APP_VERSION', '1.3.0');
+define('APP_VERSION', '1.4.0');
 
 require APP_ROOT . '/helpers.php';
 require APP_ROOT . '/db.php';

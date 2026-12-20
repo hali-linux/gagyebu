@@ -1,6 +1,6 @@
 <?php
 /**
- * 설정: 구글 드라이브 / 월 예산 / 내 계정 / 가족 계정(관리자)
+ * 설정: 구글 드라이브 / 월 예산 / 내 계정 / 화면 테마 / 가족 계정(관리자)
  */
 require __DIR__ . '/app/bootstrap.php';
 $user = require_login();
@@ -54,6 +54,14 @@ if (is_post()) {
             invalidate_other_sessions($uid);
             flash('success', '비밀번호를 바꿨어요. 다른 기기에서는 다시 로그인해야 해요.');
             redirect('settings.php#account');
+            break;
+
+        case 'theme':
+            // 화면 테마는 계정이 아니라 이 기기(브라우저)에 저장합니다. 스크립트가 꺼진 경우에만 여기로 옵니다.
+            set_ui_theme(input('theme'));
+            $labels = ['light' => '라이트 테마로', 'dark' => '다크 테마로'];
+            flash('success', ($labels[ui_theme()] ?? '기기 설정을 따르도록') . ' 바꿨어요.');
+            redirect('settings.php#theme');
             break;
 
         case 'logout_all':
@@ -269,6 +277,36 @@ page_start('설정', 'settings');
         <div class="btn-row"><button class="btn btn-primary" type="submit">비밀번호 변경</button></div>
       </form>
     </details>
+  </section>
+
+  <!-- 화면 테마 -->
+  <?php $curTheme = ui_theme() ?: 'auto'; ?>
+  <section class="card" id="theme" aria-labelledby="theme-title">
+    <h2 class="card-title" id="theme-title"><?= icon('moon', 'ic ic-sm') ?> 화면 테마</h2>
+    <form method="post" data-theme-form data-cookie="<?= h(THEME_COOKIE) ?>" data-path="<?= h(cookie_path()) ?>" data-secure="<?= is_https() ? '1' : '0' ?>">
+      <?= csrf_field() ?>
+      <input type="hidden" name="action" value="theme">
+      <fieldset class="theme-options">
+        <legend class="sr-only">화면 테마 고르기</legend>
+        <?php foreach ([
+            'auto' => ['monitor', '자동', '기기 설정을 따라요'],
+            'light' => ['sun', '라이트', '항상 밝은 화면'],
+            'dark' => ['moon', '다크', '항상 어두운 화면'],
+        ] as $val => [$ic, $label, $desc]): ?>
+          <label class="theme-opt">
+            <input type="radio" name="theme" value="<?= $val ?>"<?= $curTheme === $val ? ' checked' : '' ?>>
+            <span class="theme-card">
+              <span class="theme-prev tp-<?= $val ?>" aria-hidden="true"><i></i><i></i><i></i></span>
+              <span class="theme-name"><?= icon($ic, 'ic ic-xs') ?><?= $label ?></span>
+              <small><?= $desc ?></small>
+            </span>
+          </label>
+        <?php endforeach; ?>
+      </fieldset>
+      <p class="hint">이 기기에서만 바뀌어요. 가족은 각자 자기 기기에서 고를 수 있어요.</p>
+      <p class="sr-only" aria-live="polite" data-theme-status></p>
+      <div class="btn-row theme-submit"><button class="btn btn-primary" type="submit">적용</button></div>
+    </form>
   </section>
 
   <!-- 보안 -->

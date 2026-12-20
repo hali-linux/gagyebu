@@ -60,8 +60,11 @@
   --select-arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%235F5D68' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
 }
 
+/* 다크 모드 색
+ * 설정 → 화면 테마가 '자동'이면 기기 설정을 따르고, '라이트'/'다크'를 고르면 <html data-theme> 로 고정합니다.
+ * 아래 두 블록은 값이 같아야 합니다 (하나를 고치면 다른 하나도 똑같이). */
 @media (prefers-color-scheme: dark) {
-  :root {
+  :root:not([data-theme="light"]) {
     color-scheme: dark;
     --bg: #141318;
     --bg-glass: rgba(20, 19, 24, 0.86);
@@ -110,6 +113,54 @@
     --select-arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23AEACB6' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
   }
 }
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #141318;
+  --bg-glass: rgba(20, 19, 24, 0.86);
+  --surface: #1D1C23;
+  --surface-2: #232229;
+  --surface-3: #2A2932;
+  --ink: #EAE9EF;
+  --ink-2: #AEACB6;
+  --ink-3: #86848F;
+  --line: #2E2D36;
+  --line-2: #3D3C45;
+
+  --primary: #9F7CFF;
+  --primary-hover: #AF98FF;
+  --primary-ink: #0E0C17;
+  --primary-soft: #352A55;
+  --primary-soft-ink: #C7BAFE;
+  --focus-ring: rgba(159, 124, 255, 0.28);
+
+  --danger: #F2806F;
+  --danger-soft: #3A1F1B;
+  --warning: #F2B544;
+  --warning-soft: #372911;
+  --success: #5CCB84;
+  --success-soft: #15301F;
+  --info: #86AEF2;
+  --info-soft: #172539;
+
+  --chart-bar: #9F7CFF;
+  --chart-bar-hover: #B8A6FE;
+  --chart-grid: #2A2932;
+  --chart-axis: #43424B;
+  --chart-ref: #AEACB6;
+  --hover-band: rgba(159, 124, 255, 0.10);
+
+  --cal-sun: #F7968A;
+  --cal-sat: #93B8F4;
+  --cal-l1: rgba(159, 124, 255, 0.08);
+  --cal-l2: rgba(159, 124, 255, 0.14);
+  --cal-l3: rgba(159, 124, 255, 0.21);
+  --cal-l4: rgba(159, 124, 255, 0.28);
+  --vt-active: #3D3B46;
+
+  --shadow: 0 1px 2px rgba(0, 0, 0, 0.35), 0 8px 24px rgba(0, 0, 0, 0.22);
+  --shadow-lg: 0 16px 48px rgba(0, 0, 0, 0.5);
+  --select-arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23AEACB6' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+}
 
 /* ---------- 기본 ---------- */
 *, *::before, *::after { box-sizing: border-box; }
@@ -154,7 +205,13 @@ h1, h2, h3 { letter-spacing: -0.025em; }
 
 /* ---------- 로고 ---------- */
 .brand { display: flex; align-items: center; min-width: 0; color: var(--ink); text-decoration: none; border-radius: 10px; }
-.brand picture, .auth-brand picture { display: block; line-height: 0; }
+.brand-logo.logo-d { display: none; }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .brand-logo.logo-l { display: none; }
+  :root:not([data-theme="light"]) .brand-logo.logo-d { display: block; }
+}
+:root[data-theme="dark"] .brand-logo.logo-l { display: none; }
+:root[data-theme="dark"] .brand-logo.logo-d { display: block; }
 .brand-logo { display: block; width: auto; height: 36px; }
 .brand-logo-lg { height: 54px; }
 .brand:focus-visible { outline: 3px solid var(--focus-ring); outline-offset: 4px; }
@@ -535,7 +592,8 @@ legend.label { padding: 0; margin-bottom: 8px; }
   font-size: 21px; line-height: 1;
   font-family: "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", var(--font);
 }
-@media (prefers-color-scheme: dark) { .chip { background: var(--cat-soft-d, var(--surface-3)); } }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .chip { background: var(--cat-soft-d, var(--surface-3)); } }
+:root[data-theme="dark"] .chip { background: var(--cat-soft-d, var(--surface-3)); }
 
 /* ---------- 지출 목록 ---------- */
 .tx-list { display: flex; flex-direction: column; }
@@ -686,6 +744,37 @@ legend.label { padding: 0; margin-bottom: 8px; }
   .cal-day.is-selected { outline: 2px solid Highlight; }
   .cal-day.is-today .cal-num { border: 2px solid CanvasText; }
 }
+
+/* ---------- 설정: 화면 테마 ---------- */
+.theme-options { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; min-width: 0; margin: 0 0 12px; padding: 0; border: 0; }
+.theme-opt { position: relative; display: block; min-width: 0; cursor: pointer; }
+.theme-opt input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; pointer-events: none; }
+.theme-card {
+  display: flex; flex-direction: column; gap: 4px; height: 100%;
+  padding: 8px 8px 11px; border: 1px solid var(--line-2); border-radius: 16px; background: var(--surface);
+  transition: border-color 0.15s, box-shadow 0.15s;
+}
+.theme-opt:hover .theme-card { border-color: var(--ink-3); }
+.theme-opt input:checked + .theme-card { border-color: var(--primary); box-shadow: 0 0 0 1px var(--primary); }
+.theme-opt input:focus-visible + .theme-card { outline: 3px solid var(--focus-ring); outline-offset: 2px; }
+.theme-name { display: flex; align-items: center; gap: 6px; margin-top: 6px; padding: 0 2px; font-size: 14.5px; font-weight: 750; }
+.theme-name .ic { color: var(--ink-3); }
+.theme-opt input:checked + .theme-card .theme-name .ic { color: var(--primary); }
+.theme-card small { padding: 0 2px; font-size: 12px; line-height: 1.35; color: var(--ink-3); }
+/* 미리보기: 테마와 상관없이 각 테마의 실제 색으로 그립니다 */
+.theme-prev { position: relative; display: block; height: 62px; overflow: hidden; border-radius: 10px; background: #F4F2ED; box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.07); }
+.theme-prev i { position: absolute; left: 9px; right: 9px; display: block; border-radius: 4px; }
+.theme-prev i:nth-child(1) { top: 9px; height: 18px; border-radius: 5px; background: linear-gradient(140deg, #4C397F, #7E60CE); }
+.theme-prev i:nth-child(2) { top: 33px; height: 9px; background: #FFFFFF; }
+.theme-prev i:nth-child(3) { top: 46px; right: 30%; height: 7px; background: #FFFFFF; }
+.tp-dark { background: #141318; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.08); }
+.tp-dark i:nth-child(2), .tp-dark i:nth-child(3) { background: #2A2932; }
+.tp-auto { background: linear-gradient(90deg, #F4F2ED 50%, #141318 50%); }
+.tp-auto i:nth-child(2) { background: linear-gradient(90deg, #FFFFFF 50%, #2A2932 50%); }
+.tp-auto i:nth-child(3) { right: 9px; background: linear-gradient(90deg, #FFFFFF 50%, #2A2932 50%); }
+.js .theme-submit { display: none; }
+/* 테마를 바꾸는 순간에는 전환 효과를 꺼서 색이 한 번에 바뀌게 */
+.theme-switching *, .theme-switching *::before, .theme-switching *::after { transition: none !important; }
 
 /* ---------- 빈 화면 ---------- */
 .empty { padding: 30px 12px; text-align: center; }

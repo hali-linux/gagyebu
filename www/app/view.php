@@ -105,17 +105,25 @@ function icon(string $name, string $class = 'ic'): string
         'link' => '<path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/>',
         'unlink' => '<path d="m18.84 12.25 1.72-1.71a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="m5.17 11.75-1.71 1.71a5 5 0 0 0 7.07 7.07l1.71-1.71"/><path d="M8 2v3M2 8h3M16 22v-3M22 16h-3"/>',
         'chart' => '<path d="M3 3v18h18"/><path d="M7 16v-4M12 16V8M17 16v-7"/>',
+        'sun' => '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>',
+        'moon' => '<path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/>',
+        'monitor' => '<rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/>',
         'eye-closed' => '<path d="m2 2 20 20"/>',
     ];
     return '<svg class="' . h($class) . '" viewBox="0 0 24 24" aria-hidden="true" focusable="false">' . ($paths[$name] ?? '') . '</svg>';
 }
 
-/** 앱 로고 (hali-budget Gagyebu). 다크 모드에서는 글자색이 밝은 로고로 바뀝니다. */
+/**
+ * 앱 로고 (hali-budget Gagyebu)
+ * 밝은 화면용·어두운 화면용 두 장을 두고 CSS 로 하나만 보여 줍니다 (설정 → 화면 테마를 따르도록).
+ */
 function brand_logo(string $class = 'brand-logo'): string
 {
     $v = '?v=' . APP_VERSION;
-    return '<picture><source srcset="assets/img/logo-dark.svg' . $v . '" media="(prefers-color-scheme: dark)">'
-        . '<img class="' . h($class) . '" src="assets/img/logo.svg' . $v . '" width="646" height="148" alt="hali-budget Gagyebu"></picture>';
+    $img = function (string $file, string $variant) use ($class, $v) {
+        return '<img class="' . h($class) . ' ' . $variant . '" src="assets/img/' . $file . $v . '" width="646" height="148" alt="hali-budget Gagyebu">';
+    };
+    return $img('logo.svg', 'logo-l') . $img('logo-dark.svg', 'logo-d');
 }
 
 /* ---------------------------------------------------------------
@@ -146,14 +154,18 @@ function html_head(string $title): string
 {
     $v = APP_VERSION;
     $full = $title !== '' ? $title . ' · ' . app_name() : app_name();
+    $theme = ui_theme();
+    $themeColor = $theme === ''
+        ? '<meta name="theme-color" content="#F4F2ED" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#141318" media="(prefers-color-scheme: dark)">'
+        : '<meta name="theme-color" content="' . ($theme === 'dark' ? '#141318' : '#F4F2ED') . '">';
     return '<!DOCTYPE html>
-<html lang="ko" class="no-js">
+<html lang="ko" class="no-js"' . ($theme !== '' ? ' data-theme="' . $theme . '"' : '') . '>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
-<meta name="theme-color" content="#F4F2ED" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#141318" media="(prefers-color-scheme: dark)">
+' . $themeColor . '
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="' . h(app_name()) . '">

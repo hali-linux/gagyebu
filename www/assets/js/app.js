@@ -14,6 +14,46 @@
     return n + 'B';
   }
 
+  /* ---------------- 화면 테마 (설정 → 자동/라이트/다크) ---------------- */
+  (function () {
+    var form = $('[data-theme-form]');
+    if (!form) return;
+    var cookie = form.getAttribute('data-cookie');
+    var path = form.getAttribute('data-path') || '/';
+    var secure = form.getAttribute('data-secure') === '1';
+    var status = $('[data-theme-status]', form);
+    var colors = { light: '#F4F2ED', dark: '#141318' };
+    var said = { auto: '기기 설정을 따르도록', light: '라이트 테마로', dark: '다크 테마로' };
+
+    // 주소창·상태 표시줄 색 (theme-color) 도 고른 테마에 맞춤
+    function setThemeColor(v) {
+      var metas = $$('meta[name="theme-color"]');
+      var keep = metas[0];
+      metas.slice(1).forEach(function (m) { m.parentNode.removeChild(m); });
+      if (v === 'auto') {
+        keep.content = colors.light; keep.media = '(prefers-color-scheme: light)';
+        var d = document.createElement('meta');
+        d.name = 'theme-color'; d.content = colors.dark; d.media = '(prefers-color-scheme: dark)';
+        keep.parentNode.insertBefore(d, keep.nextSibling);
+      } else {
+        keep.content = colors[v]; keep.removeAttribute('media');
+      }
+    }
+
+    form.addEventListener('change', function (e) {
+      var t = e.target;
+      if (!t || t.name !== 'theme' || !said[t.value]) return;
+      var v = t.value;
+      root.classList.add('theme-switching');
+      if (v === 'auto') root.removeAttribute('data-theme'); else root.setAttribute('data-theme', v);
+      // 다음에 여는 페이지도 서버가 같은 테마로 그리도록 쿠키에 저장 (자동이면 지움)
+      document.cookie = cookie + '=' + (v === 'auto' ? '' : v) + '; path=' + path + '; max-age=' + (v === 'auto' ? 0 : 31536000) + '; samesite=lax' + (secure ? '; secure' : '');
+      setThemeColor(v);
+      if (status) status.textContent = said[v] + ' 바꿨어요.';
+      requestAnimationFrame(function () { requestAnimationFrame(function () { root.classList.remove('theme-switching'); }); });
+    });
+  })();
+
   /* ---------------- 금액 입력: 콤마 + 한글 읽기 ---------------- */
   function koreanAmount(n) {
     if (!n) return '';
